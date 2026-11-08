@@ -55,7 +55,7 @@ in
 
     llm-agents.claude-code
     llm-agents.codex
-    llm-agents.crush
+    llm-agents.gemini-cli
     llm-agents.pi
   ];
 
