@@ -21,6 +21,7 @@
 
       set-option -g renumber-windows on
       set-option -g extended-keys on
+      set -g extended-keys-format csi-u
 
       bind-key % split-window -h
       bind-key '"' split-window
