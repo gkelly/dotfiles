@@ -53,6 +53,10 @@ in
     gopls
     ripgrep
 
+    inputs.nix-gl-host.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.llama
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.llama-server
+
     llm-agents.claude-code
     llm-agents.codex
     llm-agents.gemini-cli
