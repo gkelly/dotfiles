@@ -6,7 +6,9 @@
 }:
 
 let
-  llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  inherit (pkgs.stdenv.hostPlatform) system;
+  llm-agents = inputs.llm-agents.packages.${system};
+  selfPkgs = inputs.self.packages.${system};
 in
 {
   imports = [
@@ -43,20 +45,23 @@ in
 
   programs.fzf.enable = true;
 
-  home.packages = with pkgs; [
-    age
-    age-plugin-yubikey
-    cachix
-    eza
-    fd
-    gh
-    ripgrep
-
-    llm-agents.claude-code
-    llm-agents.codex
-    llm-agents.gemini-cli
-    llm-agents.pi
-  ];
+  home.packages =
+    (with pkgs; [
+      age
+      age-plugin-yubikey
+      cachix
+      eza
+      fd
+      gh
+      ripgrep
+    ])
+    ++ [ selfPkgs.install-agy-apparmor ]
+    ++ (with llm-agents; [
+      antigravity-cli
+      claude-code
+      codex
+      pi
+    ]);
 
   home.stateVersion = "26.05";
 }

@@ -1,0 +1,16 @@
+# Allow the Nix-packaged Antigravity CLI to build its terminal sandbox on
+# Ubuntu systems that restrict unprivileged user namespaces through AppArmor.
+#
+# agy creates the sandbox itself by re-executing its own binary, so the bwrap
+# profiles do not cover it. Like Ubuntu's profiles for Chrome and VS Code, this
+# confines nothing and only names the binary so it can be granted userns.
+
+abi <abi/4.0>,
+
+include <tunables/global>
+
+profile antigravity-cli /nix/store/*-antigravity-cli-*/bin/agy flags=(unconfined) {
+  userns,
+
+  include if exists <local/antigravity-cli>
+}

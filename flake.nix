@@ -30,6 +30,9 @@
       ];
       pkgsFor = system: nixpkgs.legacyPackages.${system};
       forAllSystems = f: lib.genAttrs systems (system: f (pkgsFor system));
+      packagesFor = pkgs: {
+        install-agy-apparmor = pkgs.callPackage ./pkgs/install-agy-apparmor.nix { };
+      };
       homeConfiguration =
         pkgs:
         home-manager.lib.homeManagerConfiguration {
@@ -40,6 +43,8 @@
     in
     {
       formatter = forAllSystems (pkgs: pkgs.nixfmt);
+
+      packages = forAllSystems packagesFor;
 
       homeConfigurations = lib.listToAttrs (
         map (system: lib.nameValuePair "gkelly-${system}" (homeConfiguration (pkgsFor system))) systems
