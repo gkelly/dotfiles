@@ -41,13 +41,14 @@ in
     settings.selection.save_to_clipboard = true;
   };
 
+  programs.fzf.enable = true;
+
   home.packages = with pkgs; [
     age
     age-plugin-yubikey
     cachix
     eza
     fd
-    fzf
     gh
     ripgrep
 
@@ -56,10 +57,6 @@ in
     llm-agents.gemini-cli
     llm-agents.pi
   ];
-
-  home.sessionVariables = {
-    EDITOR = "hx";
-  };
 
   home.stateVersion = "26.05";
 }
