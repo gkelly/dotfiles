@@ -36,10 +36,7 @@
         "x86_64-linux"
       ];
       pkgsFor = system: nixpkgs.legacyPackages.${system};
-      forAllSystems = f: lib.genAttrs systems (system: f (pkgsFor system));
-      packagesFor = pkgs: {
-        install-agy-apparmor = pkgs.callPackage ./pkgs/install-agy-apparmor.nix { };
-      };
+      forAllSystems = lib.genAttrs systems;
       homeConfiguration =
         pkgs:
         home-manager.lib.homeManagerConfiguration {
@@ -49,17 +46,19 @@
         };
     in
     {
-      formatter = forAllSystems (pkgs: pkgs.nixfmt-tree);
+      formatter = forAllSystems (system: (pkgsFor system).nixfmt-tree);
 
-      packages = forAllSystems packagesFor;
+      packages = forAllSystems (system: {
+        install-agy-apparmor = (pkgsFor system).callPackage ./pkgs/install-agy-apparmor.nix { };
+      });
 
       # Build the whole home configuration, which `nix flake check` otherwise only evaluates.
-      checks = lib.genAttrs systems (system: {
+      checks = forAllSystems (system: {
         home = self.homeConfigurations."gkelly-${system}".activationPackage;
       });
 
-      homeConfigurations = lib.listToAttrs (
-        map (system: lib.nameValuePair "gkelly-${system}" (homeConfiguration (pkgsFor system))) systems
+      homeConfigurations = lib.genAttrs' systems (
+        system: lib.nameValuePair "gkelly-${system}" (homeConfiguration (pkgsFor system))
       );
     };
 }
