@@ -20,14 +20,6 @@
       inputs.flake-parts.follows = "flake-parts-llm-agents";
     };
 
-    llama-cpp = {
-      # Share Nixpkgs while retaining upstream's CUDA architecture settings.
-      url = "github:ggml-org/llama.cpp";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    nix-gl-host.url = "github:numtide/nix-gl-host";
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,27 +43,6 @@
       ];
       pkgsFor = system: nixpkgs.legacyPackages.${system};
       forAllSystems = f: lib.genAttrs systems (system: f (pkgsFor system));
-      llamaPackagesFor =
-        pkgs:
-        let
-          system = pkgs.stdenv.hostPlatform.system;
-          llama-cpp =
-            (inputs.llama-cpp.packages.${system}.cuda.override {
-              useWebUi = false;
-            }).overrideAttrs {
-              # Upstream retains this build dependency even with useWebUi disabled.
-              webui = null;
-            };
-          nix-gl-host = inputs.nix-gl-host.packages.${system}.default;
-        in
-        {
-          llama = pkgs.writeShellScriptBin "llama" ''
-            exec ${nix-gl-host}/bin/nixglhost ${llama-cpp}/bin/llama-cli "$@"
-          '';
-          llama-server = pkgs.writeShellScriptBin "llama-server" ''
-            exec ${nix-gl-host}/bin/nixglhost ${llama-cpp}/bin/llama-server "$@"
-          '';
-        };
       homeConfiguration =
         pkgs:
         home-manager.lib.homeManagerConfiguration {
@@ -82,8 +53,6 @@
     in
     {
       formatter = forAllSystems (pkgs: pkgs.nixfmt);
-
-      packages = forAllSystems llamaPackagesFor;
 
       homeConfigurations = lib.listToAttrs (
         map (system: lib.nameValuePair "gkelly-${system}" (homeConfiguration (pkgsFor system))) systems
