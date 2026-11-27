@@ -1,4 +1,6 @@
-{ inputs, ... }: {
+{ pkgs, ... }:
+
+{
   programs.tmux = {
     enable = true;
     escapeTime = 0;
@@ -6,6 +8,7 @@
     keyMode = "vi";
     prefix = "C-a";
     terminal = "tmux-direct";
+    plugins = [ pkgs.tmuxPlugins.tmux-colors-solarized ];
 
     extraConfig = ''
       unbind-key -a
@@ -51,8 +54,6 @@
       bind-key - delete-buffer
 
       bind-key r refresh-client
-
-      source-file ${inputs.tmux-colors-solarized}/tmuxcolors-256.conf
     '';
   };
 }

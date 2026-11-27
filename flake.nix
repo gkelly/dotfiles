@@ -25,11 +25,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    tmux-colors-solarized = {
-      url = "github:seebi/tmux-colors-solarized";
-      flake = false;
-    };
-
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
   };
 
