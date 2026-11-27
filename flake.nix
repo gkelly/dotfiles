@@ -11,15 +11,15 @@
   };
 
   inputs = {
-    # Keep upstream's Nixpkgs pin; following ours would miss cache.numtide.com.
-    llm-agents.url = "github:numtide/llm-agents.nix";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    # Keep upstream's Nixpkgs pin; following ours would miss cache.numtide.com.
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
