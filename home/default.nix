@@ -10,9 +10,9 @@ let
 in
 {
   imports = [
+    ./dev.nix
     ./git.nix
     ./helix.nix
-    ./rust.nix
     ./tmux.nix
     ./zsh.nix
   ];
@@ -49,8 +49,6 @@ in
     fd
     fzf
     gh
-    go
-    gopls
     ripgrep
 
     llm-agents.claude-code
