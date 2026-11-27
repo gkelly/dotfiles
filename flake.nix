@@ -9,16 +9,8 @@
   };
 
   inputs = {
-    # Explicit names keep the lock graph readable when inputs are updated.
-    flake-parts-llm-agents = {
-      url = "github:hercules-ci/flake-parts";
-      inputs.nixpkgs-lib.follows = "llm-agents/nixpkgs";
-    };
-
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.flake-parts.follows = "flake-parts-llm-agents";
-    };
+    # Keep upstream's Nixpkgs pin; following ours would miss cache.numtide.com.
+    llm-agents.url = "github:numtide/llm-agents.nix";
 
     home-manager = {
       url = "github:nix-community/home-manager";

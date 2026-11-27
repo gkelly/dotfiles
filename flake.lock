@@ -34,7 +34,7 @@
         "type": "github"
       }
     },
-    "flake-parts-llm-agents": {
+    "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
           "llm-agents",
@@ -78,9 +78,7 @@
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
-        "flake-parts": [
-          "flake-parts-llm-agents"
-        ],
+        "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "systems": "systems",
         "treefmt-nix": "treefmt-nix"
@@ -133,7 +131,6 @@
     },
     "root": {
       "inputs": {
-        "flake-parts-llm-agents": "flake-parts-llm-agents",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "nixpkgs": "nixpkgs_2"
