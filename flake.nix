@@ -1,4 +1,6 @@
 {
+  description = "Home Manager configuration and packages for gkelly's Linux machines";
+
   nixConfig = {
     extra-substituters = [
       "https://cache.numtide.com"
@@ -21,7 +23,12 @@
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }@inputs:
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      ...
+    }@inputs:
     let
       inherit (nixpkgs) lib;
       systems = [
@@ -42,9 +49,14 @@
         };
     in
     {
-      formatter = forAllSystems (pkgs: pkgs.nixfmt);
+      formatter = forAllSystems (pkgs: pkgs.nixfmt-tree);
 
       packages = forAllSystems packagesFor;
+
+      # Build the whole home configuration, which `nix flake check` otherwise only evaluates.
+      checks = lib.genAttrs systems (system: {
+        home = self.homeConfigurations."gkelly-${system}".activationPackage;
+      });
 
       homeConfigurations = lib.listToAttrs (
         map (system: lib.nameValuePair "gkelly-${system}" (homeConfiguration (pkgsFor system))) systems
