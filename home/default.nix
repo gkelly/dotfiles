@@ -12,6 +12,7 @@ let
 in
 {
   imports = [
+    ./agy.nix
     ./dev.nix
     ./git.nix
     ./helix.nix
