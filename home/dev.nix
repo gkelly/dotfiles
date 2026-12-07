@@ -6,9 +6,6 @@
     go
     gopls
 
-    # Lean
-    lean4
-
     # Rust
     cargo
     clippy
