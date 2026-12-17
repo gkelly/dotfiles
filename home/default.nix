@@ -1,15 +1,11 @@
 {
   config,
-  inputs,
+  llmAgents,
   pkgs,
+  selfPkgs,
   ...
 }:
 
-let
-  inherit (pkgs.stdenv.hostPlatform) system;
-  llm-agents = inputs.llm-agents.packages.${system};
-  selfPkgs = inputs.self.packages.${system};
-in
 {
   imports = [
     ./agy.nix
@@ -57,7 +53,7 @@ in
       ripgrep
     ])
     ++ [ selfPkgs.install-agy-apparmor ]
-    ++ (with llm-agents; [
+    ++ (with llmAgents; [
       antigravity-cli
       claude-code
       codex

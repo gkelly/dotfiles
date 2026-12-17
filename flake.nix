@@ -27,8 +27,8 @@
       self,
       nixpkgs,
       home-manager,
-      ...
-    }@inputs:
+      llm-agents,
+    }:
     let
       inherit (nixpkgs) lib;
       systems = [
@@ -38,10 +38,13 @@
       pkgsFor = system: nixpkgs.legacyPackages.${system};
       forAllSystems = lib.genAttrs systems;
       homeConfiguration =
-        pkgs:
+        system:
         home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = { inherit inputs; };
+          pkgs = pkgsFor system;
+          extraSpecialArgs = {
+            llmAgents = llm-agents.packages.${system};
+            selfPkgs = self.packages.${system};
+          };
           modules = [ ./home ];
         };
     in
@@ -58,7 +61,7 @@
       });
 
       homeConfigurations = lib.genAttrs' systems (
-        system: lib.nameValuePair "gkelly-${system}" (homeConfiguration (pkgsFor system))
+        system: lib.nameValuePair "gkelly-${system}" (homeConfiguration system)
       );
     };
 }
