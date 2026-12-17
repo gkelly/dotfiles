@@ -16,8 +16,31 @@
     ./zsh.nix
   ];
 
-  home.username = "gkelly";
-  home.homeDirectory = "/home/gkelly";
+  home = {
+    username = "gkelly";
+    homeDirectory = "/home/gkelly";
+
+    packages =
+      (with pkgs; [
+        age
+        age-plugin-yubikey
+        cachix
+        eza
+        fd
+        gh
+        ripgrep
+      ])
+      ++ [ selfPkgs.install-agy-apparmor ]
+      ++ (with llmAgents; [
+        antigravity-cli
+        claude-code
+        codex
+        pi
+      ]);
+
+    stateVersion = "26.05";
+  };
+
   news.display = "silent";
   targets.genericLinux.enable = true;
 
@@ -33,32 +56,14 @@
     videos = config.home.homeDirectory;
   };
 
-  programs.home-manager.enable = true;
+  programs = {
+    home-manager.enable = true;
 
-  programs.alacritty = {
-    enable = true;
-    settings.selection.save_to_clipboard = true;
+    alacritty = {
+      enable = true;
+      settings.selection.save_to_clipboard = true;
+    };
+
+    fzf.enable = true;
   };
-
-  programs.fzf.enable = true;
-
-  home.packages =
-    (with pkgs; [
-      age
-      age-plugin-yubikey
-      cachix
-      eza
-      fd
-      gh
-      ripgrep
-    ])
-    ++ [ selfPkgs.install-agy-apparmor ]
-    ++ (with llmAgents; [
-      antigravity-cli
-      claude-code
-      codex
-      pi
-    ]);
-
-  home.stateVersion = "26.05";
 }
