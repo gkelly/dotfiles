@@ -55,10 +55,27 @@
         install-agy-apparmor = (pkgsFor system).callPackage ./pkgs/install-agy-apparmor.nix { };
       });
 
-      # Build the whole home configuration, which `nix flake check` otherwise only evaluates.
-      checks = forAllSystems (system: {
-        home = self.homeConfigurations."gkelly-${system}".activationPackage;
-      });
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        {
+          home = self.homeConfigurations."gkelly-${system}".activationPackage;
+
+          statix = pkgs.runCommand "statix" { } ''
+            cd ${self}
+            ${lib.getExe pkgs.statix} check .
+            touch "$out"
+          '';
+
+          deadnix = pkgs.runCommand "deadnix" { } ''
+            cd ${self}
+            ${lib.getExe pkgs.deadnix} --fail .
+            touch "$out"
+          '';
+        }
+      );
 
       homeConfigurations = lib.genAttrs' systems (
         system: lib.nameValuePair "gkelly-${system}" (homeConfiguration system)
