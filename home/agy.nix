@@ -22,33 +22,29 @@ let
     ];
   };
 
-  settingsFile = pkgs.writeText "agy-settings.json" (builtins.toJSON settings);
+  settingsFile = (pkgs.formats.json { }).generate "agy-settings.json" settings;
   settingsPath = "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json";
   jq = lib.getExe pkgs.jq;
 in
 {
-  # Managed keys win; permission lists keep agy's own entries and gain ours.
+  # Managed keys win; permissions.allow keeps agy's own entries and gains ours.
   home.activation.agySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     agySettings=${lib.escapeShellArg settingsPath}
-    agyCurrent='{}'
-    if [[ -e $agySettings ]]; then
-      agyCurrent=$(<"$agySettings")
-    fi
-
-    if ! agyMerged=$(${jq} -n --argjson cur "$agyCurrent" --slurpfile managed ${settingsFile} '
-      $managed[0] as $m
-      | ($cur * $m)
-      | .permissions |= with_entries(
-          .key as $k
-          | ($cur.permissions[$k] // []) as $old
-          | .value = $old + ((.value // []) - $old)
-        )
-    '); then
+    if [[ ! -e $agySettings ]]; then
+      verboseEcho "Creating $agySettings"
+      run install -D -m 0644 ${settingsFile} "$agySettings"
+    elif ! agyMerged=$(${jq} -s '
+      .[0] * .[1] * {
+        permissions: {
+          allow: ((.[0].permissions.allow // []) + .[1].permissions.allow | unique)
+        }
+      }
+    ' "$agySettings" ${settingsFile}); then
       warnEcho "Not updating $agySettings: it is not valid JSON"
-    elif [[ $agyMerged != "$(${jq} . <<<"$agyCurrent")" ]]; then
+    elif [[ $agyMerged != "$(${jq} . "$agySettings")" ]]; then
       verboseEcho "Updating $agySettings"
       printf '%s\n' "$agyMerged" | run install -D -m 0644 /dev/stdin "$agySettings"
     fi
-    unset agySettings agyCurrent agyMerged
+    unset agySettings agyMerged
   '';
 }
